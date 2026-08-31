@@ -1,0 +1,201 @@
+
+================ 1. LOADING THE DATASET ================
+Dataset dimensions (rows, columns):
+[1] 891  12
+
+---- str() : structure of the dataset ----
+'data.frame':	891 obs. of  12 variables:
+ $ PassengerId: int  1 2 3 4 5 6 7 8 9 10 ...
+ $ Survived   : int  0 1 1 1 0 0 0 0 1 1 ...
+ $ Pclass     : int  3 1 3 1 3 3 1 3 3 2 ...
+ $ Name       : chr  "Braund, Mr. Owen Harris" "Cumings, Mrs. John Bradley (Florence Briggs Thayer)" "Heikkinen, Miss. Laina" "Futrelle, Mrs. Jacques Heath (Lily May Peel)" ...
+ $ Sex        : chr  "male" "female" "female" "female" ...
+ $ Age        : num  22 38 26 35 35 NA 54 2 27 14 ...
+ $ SibSp      : int  1 1 0 1 0 0 0 3 0 1 ...
+ $ Parch      : int  0 0 0 0 0 0 0 1 2 0 ...
+ $ Ticket     : chr  "A/5 21171" "PC 17599" "STON/O2. 3101282" "113803" ...
+ $ Fare       : num  7.25 71.28 7.92 53.1 8.05 ...
+ $ Cabin      : chr  "" "C85" "" "C123" ...
+ $ Embarked   : chr  "S" "C" "S" "S" ...
+
+---- head() : first 6 rows ----
+  PassengerId Survived Pclass
+1           1        0      3
+2           2        1      1
+3           3        1      3
+4           4        1      1
+5           5        0      3
+6           6        0      3
+                                                 Name    Sex Age SibSp Parch
+1                             Braund, Mr. Owen Harris   male  22     1     0
+2 Cumings, Mrs. John Bradley (Florence Briggs Thayer) female  38     1     0
+3                              Heikkinen, Miss. Laina female  26     0     0
+4        Futrelle, Mrs. Jacques Heath (Lily May Peel) female  35     1     0
+5                            Allen, Mr. William Henry   male  35     0     0
+6                                    Moran, Mr. James   male  NA     0     0
+            Ticket    Fare Cabin Embarked
+1        A/5 21171  7.2500              S
+2         PC 17599 71.2833   C85        C
+3 STON/O2. 3101282  7.9250              S
+4           113803 53.1000  C123        S
+5           373450  8.0500              S
+6           330877  8.4583              Q
+
+================ 2. MISSING VALUE ASSESSMENT ================
+      Column Missing_Count Missing_Percent
+       Cabin           687           77.10
+         Age           177           19.87
+    Embarked             2            0.22
+ PassengerId             0            0.00
+    Survived             0            0.00
+      Pclass             0            0.00
+        Name             0            0.00
+         Sex             0            0.00
+       SibSp             0            0.00
+       Parch             0            0.00
+      Ticket             0            0.00
+        Fare             0            0.00
+null device 
+          1 
+
+================ 3. DATA CLEANING ================
+Dropped 'Cabin' (77% missing); created binary 'Has_Cabin' flag instead.
+Imputed 177 missing Age values with the median age (28.0 years).
+Imputed 2 missing Embarked values with the mode ('S').
+Found 15 records with Fare == 0 (likely crew/comp tickets); flagged, not removed.
+
+Missing values remaining after cleaning:
+PassengerId    Survived      Pclass        Name         Sex         Age 
+          0           0           0           0           0           0 
+      SibSp       Parch      Ticket        Fare    Embarked   Has_Cabin 
+          0           0           0           0           0           0 
+
+================ 4. OUTLIER DETECTION (IQR METHOD) ================
+Age        : IQR bounds [2.50, 54.50] -> 66 outliers (7.4%)
+Fare       : IQR bounds [-26.72, 65.63] -> 116 outliers (13.0%)
+SibSp      : IQR bounds [-1.50, 2.50] -> 46 outliers (5.2%)
+Parch      : IQR bounds [0.00, 0.00] -> 213 outliers (23.9%)
+null device 
+          1 
+
+Created 'Fare_capped' (winsorized at 99th pct = 249.01) to reduce outlier influence,
+while retaining original 'Fare' for reference.
+
+================ 5. ENCODING CATEGORICAL VARIABLES ================
+Label-encoded 'Sex' -> 'Sex_encoded' (male=1, female=0).
+One-hot encoded 'Embarked' -> Embarked_C, Embarked_Q, Embarked_S.
+Converted 'Pclass' to an ordered factor (1 < 2 < 3).
+
+================ 6. FEATURE ENGINEERING ================
+Engineered 'FamilySize' (SibSp + Parch + 1) and 'IsAlone' flag.
+Extracted 'Title' from passenger Name (Mr/Mrs/Miss/Master/Rare).
+
+Master   Miss     Mr    Mrs   Rare 
+    40    182    517    125     27 
+
+================ 7. NORMALIZATION ================
+Applied min-max normalization -> 'Age_norm', 'Fare_norm' (range [0,1]).
+
+Summary of normalized columns:
+    Age_norm        Fare_norm      
+ Min.   :0.0000   Min.   :0.00000  
+ 1st Qu.:0.2712   1st Qu.:0.03177  
+ Median :0.3466   Median :0.05805  
+ Mean   :0.3637   Mean   :0.12540  
+ 3rd Qu.:0.4345   3rd Qu.:0.12449  
+ Max.   :1.0000   Max.   :1.00000  
+
+================ 8. SUMMARY STATISTICS (POST-CLEANING) ================
+
+---- summary() of numeric variables ----
+      Age             Fare          FamilySize         SibSp      
+ Min.   : 0.42   Min.   :  0.00   Min.   : 1.000   Min.   :0.000  
+ 1st Qu.:22.00   1st Qu.:  7.91   1st Qu.: 1.000   1st Qu.:0.000  
+ Median :28.00   Median : 14.45   Median : 1.000   Median :0.000  
+ Mean   :29.36   Mean   : 32.20   Mean   : 1.905   Mean   :0.523  
+ 3rd Qu.:35.00   3rd Qu.: 31.00   3rd Qu.: 2.000   3rd Qu.:1.000  
+ Max.   :80.00   Max.   :512.33   Max.   :11.000   Max.   :8.000  
+     Parch       
+ Min.   :0.0000  
+ 1st Qu.:0.0000  
+ Median :0.0000  
+ Mean   :0.3816  
+ 3rd Qu.:0.0000  
+ Max.   :6.0000  
+
+---- str() of the cleaned dataset ----
+'data.frame':	891 obs. of  22 variables:
+ $ PassengerId: int  1 2 3 4 5 6 7 8 9 10 ...
+ $ Survived   : int  0 1 1 1 0 0 0 0 1 1 ...
+ $ Pclass     : Ord.factor w/ 3 levels "1"<"2"<"3": 3 1 3 1 3 3 1 3 3 2 ...
+ $ Name       : chr  "Braund, Mr. Owen Harris" "Cumings, Mrs. John Bradley (Florence Briggs Thayer)" "Heikkinen, Miss. Laina" "Futrelle, Mrs. Jacques Heath (Lily May Peel)" ...
+ $ Sex        : chr  "male" "female" "female" "female" ...
+ $ Age        : num  22 38 26 35 35 28 54 2 27 14 ...
+ $ SibSp      : int  1 1 0 1 0 0 0 3 0 1 ...
+ $ Parch      : int  0 0 0 0 0 0 0 1 2 0 ...
+ $ Ticket     : chr  "A/5 21171" "PC 17599" "STON/O2. 3101282" "113803" ...
+ $ Fare       : num  7.25 71.28 7.92 53.1 8.05 ...
+ $ Embarked   : chr  "S" "C" "S" "S" ...
+ $ Has_Cabin  : num  0 1 0 1 0 0 1 0 0 0 ...
+ $ Fare_capped: num  7.25 71.28 7.92 53.1 8.05 ...
+ $ Sex_encoded: num  1 0 0 0 1 1 1 1 0 0 ...
+ $ Embarked_C : num  0 1 0 0 0 0 0 0 0 1 ...
+ $ Embarked_Q : num  0 0 0 0 0 1 0 0 0 0 ...
+ $ Embarked_S : num  1 0 1 1 1 0 1 1 1 0 ...
+ $ FamilySize : num  2 2 1 2 1 1 1 5 3 2 ...
+ $ IsAlone    : num  0 0 1 0 1 1 1 0 0 0 ...
+ $ Title      : chr  "Mr" "Mrs" "Miss" "Mrs" ...
+ $ Age_norm   : num  0.271 0.472 0.321 0.435 0.435 ...
+ $ Fare_norm  : num  0.0291 0.2863 0.0318 0.2132 0.0323 ...
+
+Survival rate overall:
+
+   0    1 
+61.6 38.4 
+
+Survival rate by Sex:
+        
+            0    1
+  female 25.8 74.2
+  male   81.1 18.9
+
+Survival rate by Pclass:
+   
+       0    1
+  1 37.0 63.0
+  2 52.7 47.3
+  3 75.8 24.2
+
+================ 9. EXPLORATORY VISUAL ANALYSIS ================
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+null device 
+          1 
+
+---- Correlation matrix (numeric variables) ----
+            Survived   Age Fare_capped SibSp Parch FamilySize Sex_encoded
+Survived        1.00 -0.06        0.27 -0.04  0.08       0.02       -0.54
+Age            -0.06  1.00        0.10 -0.23 -0.17      -0.25        0.08
+Fare_capped     0.27  0.10        1.00  0.19  0.25       0.26       -0.21
+SibSp          -0.04 -0.23        0.19  1.00  0.41       0.89       -0.11
+Parch           0.08 -0.17        0.25  0.41  1.00       0.78       -0.25
+FamilySize      0.02 -0.25        0.26  0.89  0.78       1.00       -0.20
+Sex_encoded    -0.54  0.08       -0.21 -0.11 -0.25      -0.20        1.00
+null device 
+          1 
+null device 
+          1 
+
+================ 10. SAVE CLEANED DATASET ================
+Cleaned dataset saved as titanic_cleaned.csv
+Final dimensions: 891 rows x 22 columns
+
+================ SCRIPT COMPLETE ================
